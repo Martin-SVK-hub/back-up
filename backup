@@ -1,1 +1,63 @@
+from flask import Flask, jsonify
+from flask_cors import CORS
+import psycopg2
 
+app = Flask(__name__)
+CORS(app)
+
+# základná route
+@app.route('/')
+def home():
+    return 'fea'
+ 
+
+
+# 🔐 pripojenie na tvoju PostgreSQL DB
+conn = psycopg2.connect(
+    host="dpg-d7s42g1kh4rs73f4p5qg-a.oregon-postgres.render.com",
+    database="database_rniz",
+    user="database_rniz_user",
+    password="i7bv2AOjRjT9UxgKVBajnViUOL5U2sMC",
+    port="5432"
+)
+
+cursor = conn.cursor()
+
+# 🔹 query na všetkých študentov
+cursor.execute("SELECT id, name, surname, nickname, img FROM students")
+
+# 🔹 načítanie dát
+students = cursor.fetchall()
+
+# 🔹 výpis
+for student in students:
+    print({
+        "id": student[0],
+        "name": student[1],
+        "surname": student[2],
+        "nickname": student[3],
+        "img": student[4]
+    })
+
+cursor.close()
+conn.close()
+
+
+
+@app.route('/api')
+def api():
+    return jsonify(databaza)
+
+@app.route('/api/student/<int:id>')
+
+def find_student(id):
+   #search for student
+    for student in databaza ["students"]:
+        if student["id"] == id:
+            return jsonify(student)
+
+    return jsonify({"error": "not found"}),
+
+# spustenie servera
+if __name__ == '__main__':
+    app.run(debug=True)
